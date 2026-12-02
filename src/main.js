@@ -61,6 +61,8 @@ function showTimerWindow() {
   }
 }
 
+let lastFullScreenExit = 0;
+
 ipcMain.on("mob-timer:state", (event, state) => {
   if (!mainWindow || event.sender !== mainWindow.webContents) return;
   timerState = state;
@@ -98,6 +100,7 @@ ipcMain.on("mob-timer:expiry-close", (event) => {
   if (!window || window.isDestroyed()) return;
 
   window.setAlwaysOnTop(false);
+  lastFullScreenExit = Date.now();
   window.setFullScreen(false);
 });
 
@@ -105,12 +108,29 @@ ipcMain.on("mob-timer:set-fullscreen", (event, shouldFullScreen) => {
   const window = BrowserWindow.fromWebContents(event.sender);
   if (!window || window.isDestroyed()) return;
 
+  if (!shouldFullScreen) lastFullScreenExit = Date.now();
   window.setFullScreen(Boolean(shouldFullScreen));
 });
 
 ipcMain.on("mob-timer:minimize-window", (event) => {
   const window = BrowserWindow.fromWebContents(event.sender);
   if (!window || window.isDestroyed()) return;
+
+  // macOS ignores minimize() while a fullscreen transition is in progress
+  if (window.isFullScreen() || Date.now() - lastFullScreenExit < 2000) {
+    let done = false;
+    const minimizeNow = () => {
+      if (done) return;
+      done = true;
+      window.removeListener("leave-full-screen", onLeave);
+      if (!window.isDestroyed()) window.minimize();
+    };
+    const onLeave = () => setTimeout(minimizeNow, 100);
+    window.once("leave-full-screen", onLeave);
+    setTimeout(minimizeNow, 1500);
+    if (window.isFullScreen()) window.setFullScreen(false);
+    return;
+  }
 
   window.minimize();
 });
