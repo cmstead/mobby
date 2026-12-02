@@ -1,6 +1,6 @@
 {
   "name": "mobby",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A simple rotating timer for mob programming sessions.",
   "author": {
     "name": "Chris Stead",
@@ -13,6 +13,7 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "test:e2e": "playwright test",
+    "build": "npm run build:win && npm run build:mac && npm run build:linux",
     "build:win": "electron-builder --win",
     "build:mac": "electron-builder --mac",
     "build:linux": "electron-builder --linux"

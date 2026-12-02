@@ -1,6 +1,37 @@
 const { test, expect } = require("@playwright/test");
 const { APP_URL, setSetting, openApp, advance, popup, title, front, fullscreen, minimized } = require("./helpers");
 
+test.describe("Feature: transparent timer display state", () => {
+  test("keeps the overlay state in sync with time and the rotation", async ({ page }) => {
+    await openApp(page, { names: ["Sam", "Alex", "Jo"], breakInterval: 50 });
+    await page.locator("#start-pause").click();
+    expect(await page.evaluate(() => window.__bridge.timerState)).toEqual({
+      running: true, time: "01:00", driver: "Sam", navigator: "Alex"
+    });
+
+    await page.clock.fastForward(11000);
+    expect(await page.evaluate(() => window.__bridge.timerState.time)).toBe("00:49");
+    await page.locator("#skip-turn").click();
+    expect(await page.evaluate(() => window.__bridge.timerState)).toEqual({
+      running: true, time: "01:00", driver: "Alex", navigator: "Jo"
+    });
+    await page.locator("#start-pause").click();
+    expect(await page.evaluate(() => window.__bridge.timerState.running)).toBe(false);
+  });
+
+  test("shows no navigator for one person or during a break", async ({ page }) => {
+    await openApp(page, { names: ["Sam"], breakInterval: 1 });
+    await page.locator("#start-pause").click();
+    expect(await page.evaluate(() => window.__bridge.timerState.navigator)).toBe("None");
+    await advance(page, 1);
+    expect(await page.evaluate(() => window.__bridge.timerState.running)).toBe(false);
+    await page.locator("#start-next-turn").click();
+    expect(await page.evaluate(() => window.__bridge.timerState)).toEqual({
+      running: true, time: "01:00", driver: "Break time", navigator: "None"
+    });
+  });
+});
+
 test.describe("Feature: full screen", () => {
   test("brings the window to the front and goes full screen when the timer expires", async ({ page }) => {
     await openApp(page, { breakInterval: 50 });

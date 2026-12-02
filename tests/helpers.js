@@ -16,7 +16,7 @@ async function addPerson(page, name) {
 // Opens the app with a controllable clock, a recording window bridge, and a seeded roster.
 async function openApp(page, { names = ["Sam", "Alex"], potential = [], duration = 1, breakInterval = 2, breakDuration = 1 } = {}) {
   await page.addInitScript(() => {
-    window.__bridge = { front: 0, release: 0, fullScreen: 0, minimized: 0 };
+    window.__bridge = { front: 0, release: 0, fullScreen: 0, minimized: 0, timerState: null };
     window.mobTimerWindow = {
       bringExpiryToFront: () => window.__bridge.front++,
       releaseExpiryToFront: () => window.__bridge.release++,
@@ -24,6 +24,7 @@ async function openApp(page, { names = ["Sam", "Alex"], potential = [], duration
         window.__bridge.fullScreen += value ? 1 : 0;
       },
       minimizeWindow: () => window.__bridge.minimized++,
+      updateTimerState: (state) => { window.__bridge.timerState = state; },
     };
   });
   await page.clock.install({ time: new Date("2026-01-01T09:00:00") });

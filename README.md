@@ -18,6 +18,13 @@ keep the timer focused while the driver works without stealing attention from th
 rest of the desktop. Other actions, like pausing or resuming, leave the window as
 it is.
 
+While a timer is running and the app is minimized, a translucent timer appears
+at the bottom right of the app's display. It shows the time, current driver, and
+the next person in the rotation as navigator. Hover over it to move it to the
+opposite bottom corner. It disappears when the app is restored or the timer
+stops. During breaks there is no active driver or navigator; with one person
+there is no navigator.
+
 ## Build
 
 Installers are written to `dist/` using [electron-builder](https://www.electron.build/).

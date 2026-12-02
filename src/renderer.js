@@ -74,10 +74,19 @@ function currentRemainingSeconds() {
 
 function updateTimerDisplay() {
   const remaining = currentRemainingSeconds();
-  elements.timeLeft.textContent = formatTime(remaining);
+  const time = formatTime(remaining);
+  elements.timeLeft.textContent = time;
   elements.progressFill.style.transform = `scaleX(${phaseSeconds() === 0 ? 0 : remaining / phaseSeconds()})`;
   elements.turnCaption.textContent = state.phase === "break" ? "Break" : `Turn ${state.turnNumber}`;
-  document.title = state.running ? `${formatTime(remaining)} · Mobby` : "Mobby";
+  document.title = state.running ? `${time} · Mobby` : "Mobby";
+  window.mobTimerWindow?.updateTimerState?.({
+    running: state.running,
+    time,
+    driver: state.phase === "break" ? "Break time" : state.participants[state.currentIndex] ?? "None",
+    navigator: state.phase === "break" || state.participants.length < 2
+      ? "None"
+      : state.participants[candidateIndex()]
+  });
 }
 
 function updateParticipants() {
@@ -329,8 +338,8 @@ function startTimer() {
   state.deadline = Date.now() + state.remainingSeconds * 1000;
   stopTicking();
   state.tickHandle = window.setInterval(tick, 200);
-  if (shouldMinimize) window.mobTimerWindow?.minimizeWindow?.();
   render();
+  if (shouldMinimize) window.mobTimerWindow?.minimizeWindow?.();
 }
 
 function resetTimer() {
