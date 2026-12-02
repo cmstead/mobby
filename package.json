@@ -13,10 +13,11 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "test:e2e": "playwright test",
-    "build": "npm run build:win && npm run build:mac && npm run build:linux",
+    "build": "npm run build:win && npm run build:mac && npm run build:linux && npm run build:deb",
     "build:win": "electron-builder --win",
     "build:mac": "electron-builder --mac",
-    "build:linux": "electron-builder --linux"
+    "build:linux": "electron-builder --linux",
+    "build:deb": "electron-builder --linux deb --x64 --arm64"
   },
   "build": {
     "appId": "com.mobby.mobtimer",

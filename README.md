@@ -34,9 +34,11 @@ Installers are written to `dist/` using [electron-builder](https://www.electron.
 | `npm run build:win` | Windows NSIS installer (`.exe`) |
 | `npm run build:mac` | macOS disk image (`.dmg`) |
 | `npm run build:linux` | Linux `.AppImage` and `.tar.gz` |
+| `npm run build:deb` | Debian package (`.deb`) |
 
-Builds target the architecture of the machine running them. The installers are
-unsigned and use the default Electron icon.
+Run `npm run build` to run all four build steps. The Linux builds target x64 and
+arm64; the Windows and macOS builds target the architecture of the machine
+running them. The installers are unsigned and use the default Electron icon.
 
 ## Rotation list
 
